@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AvatarGen | AI Video Studio by Abhishek Nair</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); }
+        .glow-button { transition: all 0.3s ease; box-shadow: 0 0 0px rgba(59, 130, 246, 0); }
+        .glow-button:hover { box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); transform: translateY(-1px); }
+        .loader-bar { width: 0%; transition: width 0.5s ease; }
+    </style>
+</head>
+<body class="bg-[#050505] text-gray-200 min-h-screen font-sans">
+
+    <nav class="flex justify-between items-center px-8 py-6 border-b border-white/10 glass sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20">
+                <i class="fas fa-video text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white">Avatar<span class="text-blue-500">Gen</span></h1>
+                <p class="text-[10px] text-gray-500 uppercase tracking-[0.2em]">Flow Architecture</p>
+            </div>
+        </div>
+        <div class="hidden md:block text-right">
+            <p class="text-[10px] text-gray-500 uppercase font-medium tracking-widest">Lead Developer</p>
+            <p class="text-sm font-bold text-white">Abhishek Nair</p>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto pt-16 pb-24 px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-5xl md:text-6xl font-extrabold text-white mb-6 tracking-tight">
+                Bring your photos <span class="text-blue-500">to life.</span>
+            </h2>
+            <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                Upload a portrait, type a script, and let Google's Veo 3.1 engine generate a high-fidelity video in seconds.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 items-start">
+            
+            <div class="space-y-6">
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-6 hover:border-blue-500/50 transition-colors group cursor-pointer">
+                    <div class="border-2 border-dashed border-white/10 rounded-xl py-12 text-center group-hover:border-blue-500/30 transition-all">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-600 mb-4 group-hover:text-blue-400"></i>
+                        <p class="text-sm font-medium text-gray-300">Drop your portrait here</p>
+                        <p class="text-xs text-gray-500 mt-2">PNG or JPG (Max 10MB)</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">Video Script</label>
+                    <textarea class="w-full bg-black/40 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-blue-500 transition-all resize-none" rows="5" placeholder="What should your avatar say?"></textarea>
+                </div>
+
+                <button onclick="simulateGeneration()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl glow-button flex items-center justify-center gap-3">
+                    <i class="fas fa-magic"></i>
+                    Generate AI Video
+                </button>
+            </div>
+
+            <div class="bg-white/5 border border-white/10 rounded-3xl overflow-hidden relative aspect-[9/16] md:aspect-auto md:h-[600px] flex flex-col items-center justify-center group">
+                
+                <div id="placeholder-ui" class="text-center p-8">
+                    <div class="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-play text-gray-700 text-2xl"></i>
+                    </div>
+                    <p class="text-gray-500 font-medium">Your video will appear here</p>
+                </div>
+
+                <div id="loading-ui" class="hidden absolute inset-0 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-12 text-center">
+                    <div class="w-full bg-white/10 h-1 rounded-full mb-8 overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-blue-500 loader-bar"></div>
+                    </div>
+                    <h3 id="status-text" class="text-xl font-bold text-white mb-2">Analyzing Photo...</h3>
+                    <p class="text-gray-400 text-sm">Flow is synthesizing your voice and facial movement.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-12 border-t border-white/5 bg-black">
+        <div class="max-w-5xl mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-4">
+                <div class="h-10 w-[2px] bg-blue-500"></div>
+                <div>
+                    <p class="text-xs text-gray-500 uppercase tracking-widest">Platform Creator</p>
+                    <p class="text-lg font-bold text-white uppercase tracking-tight">Abhishek Nair</p>
+                </div>
+            </div>
+            <div class="flex gap-6 text-gray-500 text-xl">
+                <i class="fab fa-github hover:text-white cursor-pointer"></i>
+                <i class="fab fa-linkedin hover:text-white cursor-pointer"></i>
+                <i class="fab fa-twitter hover:text-white cursor-pointer"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function simulateGeneration() {
+            const loading = document.getElementById('loading-ui');
+            const bar = document.getElementById('progress-bar');
+            const status = document.getElementById('status-text');
+
+            loading.classList.remove('hidden');
+            
+            const steps = [
+                { p: 20, t: "Initializing Veo 3.1..." },
+                { p: 50, t: "Generating Voice Over..." },
+                { p: 80, t: "Animating Facial Features..." },
+                { p: 100, t: "Rendering Final Video..." }
+            ];
+
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i < steps.length) {
+                    bar.style.width = steps[i].p + '%';
+                    status.innerText = steps[i].t;
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        alert("Logic Ready! Connect your API key in the app.py file to generate the actual video.");
+                        loading.classList.add('hidden');
+                        bar.style.width = '0%';
+                    }, 1000);
+                }
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
